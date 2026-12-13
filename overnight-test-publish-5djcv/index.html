@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>overnight test publish</title><style>body{margin:0;padding:1rem;font-family:system-ui,sans-serif}pre{white-space:pre-wrap}svg{max-width:100%;height:auto}</style></head>
+<body><main id="root"></main>
+<script id="payload" type="application/json">{"tier":1,"rendererVersion":"placeholder-0","payload":{"text":"  (\\_/)\n  ( -_-)\n  />,,  hello from the overnight test publish\n"}}</script>
+<script>const data = JSON.parse(document.getElementById('payload').textContent);
+const root = document.getElementById('root');
+const ALLOWED = new Set(['svg','g','path','circle','ellipse','rect','line','polyline','polygon','text','tspan','defs','lineargradient','radialgradient','stop','title','desc']);
+const ATTRS = new Set(['d','x','y','x1','x2','y1','y2','cx','cy','r','rx','ry','width','height','viewbox','points','fill','stroke','stroke-width','opacity','transform','offset','stop-color','stop-opacity','id','class','xmlns','text-anchor','font-size','font-family','fill-opacity','stroke-opacity','stroke-linecap','stroke-linejoin','gradientunits','preserveaspectratio']);
+function clean(node) {
+  for (const c of [...node.children]) {
+    if (!ALLOWED.has(c.tagName.toLowerCase())) { c.remove(); continue; }
+    for (const a of [...c.attributes]) {
+      const n = a.name.toLowerCase();
+      if (!ATTRS.has(n) || /url\(|javascript:|data:|http/i.test(a.value) && n !== 'fill' && n !== 'stroke') c.removeAttribute(a.name);
+      else if (/javascript:|data:|https?:/i.test(a.value)) c.removeAttribute(a.name);
+    }
+    clean(c);
+  }
+}
+const p = data.payload ?? data;
+if (typeof p.ascii === 'string') { const pre = document.createElement('pre'); pre.textContent = p.ascii; root.append(pre); }
+else if (typeof p.svg === 'string') {
+  const doc = new DOMParser().parseFromString(p.svg, 'image/svg+xml');
+  const el = doc.documentElement;
+  if (el && el.tagName.toLowerCase() === 'svg' && !doc.querySelector('parsererror')) { clean(el); root.append(document.importNode(el, true)); }
+} else { const pre = document.createElement('pre'); pre.textContent = JSON.stringify(p, null, 2); root.append(pre); }</script></body></html>
